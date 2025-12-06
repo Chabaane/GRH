@@ -8,16 +8,16 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Doctrine\Persistence\ManagerRegistry;
 
 class RegistrationController extends AbstractController
 {
-    private $passwordEncoder;
+    private $passwordHasher;
 
-    public function __construct(UserPasswordEncoderInterface $passwordEncoder,ManagerRegistry $doctrine)
+    public function __construct(UserPasswordHasherInterface $passwordHasher, ManagerRegistry $doctrine)
     {
-        $this->passwordEncoder = $passwordEncoder;
+        $this->passwordHasher = $passwordHasher;
     }
 
     #[Route('/registration', name: 'app_registration')]
@@ -30,8 +30,12 @@ class RegistrationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Encode the new users password
-            //$user->setMdp($this->passwordEncoder->encodePassword($user, $user->getmdp()));
+            // Hacher le nouveau mot de passe
+            $hashedPassword = $this->passwordHasher->hashPassword(
+                $user,
+                $user->getMdp()
+            );
+            $user->setMdp($hashedPassword);
 
             // Set their role
             $user->setRole('ROLE_CANDIDATE');

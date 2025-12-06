@@ -36,7 +36,7 @@ class CandidatController extends AbstractController
     {
         $sms = new SmsMessage(
         // the phone number to send the SMS message to
-            '+21694465555',
+            '+21621315243',
             // the message
             'A new login was detected!'
         );
@@ -59,17 +59,17 @@ class CandidatController extends AbstractController
         $url=$candidat->getUrlCv();
          $date=$candidat->getDPost()=== null ? '' :$candidat->getDPost()->format('Y-m-d')?? '';
         $competence=$candidat->getCompetence();
-        $sid    = "AC34f9a95f1ec34776633bb8e0e7b488f2";
-        $token  = "8aa38cd7f3c2594819e163ae7c60d52b";
+        $sid    = "ACf69bb80979705097da694458af6df93b";
+        $token  = "bbebcbe246a636f0660a4db25f24f9f7";
         $twilio = new Client($sid, $token);
         if ($form->isSubmitted() && $form->isValid()) {
 
 
             $message = $twilio->messages
-                ->create("+21694465555", // to
+                ->create("+21621315243", // to
                     array(
-                        "from" =>"+18635091531",
-                        "body" => "Mr Radhwen, a new candidate was added at this day $date .The link showing his CV is: $url. Having skills : $competence"
+                        "from" =>"+19789514192",
+                        "body" => "Mr Fawzi, a new candidate was added at this day $date .The link showing his CV is: $url. Having skills : $competence"
                     )
                 );
 

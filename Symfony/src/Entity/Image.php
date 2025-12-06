@@ -2,29 +2,36 @@
 
 namespace App\Entity;
 
-use App\Repository\ImageRepository;
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\ImageRepository;
 
 /**
+ * Image
+ *
+ * @ORM\Table(name="image")
  * @ORM\Entity(repositoryClass=ImageRepository::class)
  */
 class Image
 {
     /**
+     * @var int
+     *
+     * @ORM\Column(name="id", type="integer", nullable=false)
      * @ORM\Id
-     * @ORM\GeneratedValue
-     * @ORM\Column(type="integer")
+     * @ORM\GeneratedValue(strategy="IDENTITY")
      */
     private $id;
 
     /**
-     * @ORM\Column(type="string", length=255)
+     * @var string
+     *
+     * @ORM\Column(name="name", type="string", length=255, nullable=false)
      */
     private $name;
 
     /**
-     * @ORM\ManyToOne(targetEntity=Formation::class, inversedBy="image")
-     * @ORM\JoinColumn(name="formation", referencedColumnName="Id_For")
+     * @ORM\ManyToOne(targetEntity=Formation::class, inversedBy="images")
+     * @ORM\JoinColumn(name="formation_id", referencedColumnName="Id_For")
      */
     private $formation;
 

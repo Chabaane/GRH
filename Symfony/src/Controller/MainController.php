@@ -36,15 +36,23 @@ class MainController extends AbstractController
     }
 
     #[Route('/{idcan}/maincan', name: 'app_main_can')]
-    public function maincan(ImagesRepository $imagesRepository,EntityManagerInterface $entityManager,RateRepository $rateRepository,$idcan): Response
+    public function maincan(EntityManagerInterface $entityManager, RateRepository $rateRepository, $idcan): Response
     {
-        $list=$imagesRepository->findAll();
-        $lists=$rateRepository->topRatedOffer();
-        $candidat=$entityManager->getRepository(User::class)->find($idcan);
-        $rate=new Rate();
-        $rate->setUser($candidat);
-        $rateRepository->add($rate,true);
-        return $this->render('main/Can.html.twig',['list'=>$list,'lists'=>$lists]);
+        // Récupérer TOUTES les offres d'emploi (avec ou sans images)
+        $offres = $entityManager->createQueryBuilder()
+            ->select('o', 'i')
+            ->from(Offreemploi::class, 'o')
+            ->leftJoin('o.images', 'i')
+            ->getQuery()
+            ->getResult();
+
+        $lists = $rateRepository->topRatedOffer();
+        $candidat = $entityManager->getRepository(User::class)->find($idcan);
+
+        return $this->render('main/Can.html.twig', [
+            'list' => $offres,
+            'lists' => $lists
+        ]);
     }
 
     #[Route('/db', name: 'app_db')]
@@ -53,61 +61,123 @@ class MainController extends AbstractController
         return $this->render('DBbase.html.twig');
     }
     #[Route('{idcan}/portfolioDetails/{idOffre}', name: 'app_details')]
-    public function details($idOffre,ImagesRepository $imagesRepository,EntityManagerInterface $entityManager,$idcan,RateRepository $rateRepository): Response
+    public function details($idOffre, EntityManagerInterface $entityManager, $idcan, RateRepository $rateRepository): Response
     {
-        $candidat=$entityManager->getRepository(User::class)->find($idcan);
-        $Offre=$imagesRepository->findByOffre($idOffre);
-        $rating=$rateRepository->findByUser($idcan);
-        $offre=$entityManager->getRepository(Offreemploi::class)->find($idOffre);
-        $rate=new Rate();
-        $rate->setUser($candidat);
-        $rate->setOffreemploi($offre);
-        $rateRepository->add($rate,true);
-        return $this->render('main/portfolio-details.html.twig',['offre'=>$Offre,'candidat'=>$candidat,"rating"=>$rating]);
-    }
-    #[Route('{idcan}/portfolioDetails/{idOffre}/like', name: 'app_like_offer',  methods: ['GET', 'POST'])]
-    public function likeOffer($idcan,EntityManagerInterface $entityManager,$idOffre,ImagesRepository $imagesRepository,RateRepository $rateRepository): Response
-    {
-        $lists=$rateRepository->topRatedOffer();
-        $list=$imagesRepository->findAll();
-        $candidat=$entityManager->getRepository(User::class)->find($idcan);
-        $offre=$imagesRepository->findByOffre($idOffre);
-        foreach($offre as $img){
-            $rating=new Rate();
+        // Récupérer le candidat
+        $candidat = $entityManager->getRepository(User::class)->find($idcan);
 
+        // Récupérer l'offre complète
+        $offre = $entityManager->getRepository(Offreemploi::class)->find($idOffre);
+
+        if (!$offre) {
+            throw $this->createNotFoundException('Offre non trouvée');
+        }
+
+        // Récupérer le rating de cet utilisateur pour cette offre
+        $existingRating = null;
+        if ($candidat) {
+            $existingRating = $rateRepository->createQueryBuilder('r')
+                ->join('r.user', 'u')
+                ->join('r.offreemploi', 'o')
+                ->where('u.iduser = :userId')
+                ->andWhere('o.idOffre = :offerId')
+                ->setParameter('userId', $idcan)
+                ->setParameter('offerId', $idOffre)
+                ->orderBy('r.id', 'DESC')
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getOneOrNullResult();
+        }
+
+        return $this->render('main/portfolio-details.html.twig', [
+            'offre' => $offre, // Passer l'objet Offreemploi directement
+            'candidat' => $candidat,
+            'rating' => $existingRating
+        ]);
+    }
+
+
+    #[Route('{idcan}/portfolioDetails/{idOffre}/like', name: 'app_like_offer', methods: ['GET', 'POST'])]
+    public function likeOffer($idcan, EntityManagerInterface $entityManager, $idOffre, RateRepository $rateRepository): Response
+    {
+        $candidat = $entityManager->getRepository(User::class)->find($idcan);
+        $offre = $entityManager->getRepository(Offreemploi::class)->find($idOffre);
+
+        if (!$candidat || !$offre) {
+            throw $this->createNotFoundException('Candidat ou offre non trouvé');
+        }
+
+        // Vérifier si l'utilisateur a déjà voté pour cette offre
+        $existingRating = $rateRepository->createQueryBuilder('r')
+            ->join('r.user', 'u')
+            ->join('r.offreemploi', 'o')
+            ->where('u.iduser = :userId')
+            ->andWhere('o.idOffre = :offerId')
+            ->setParameter('userId', $idcan)
+            ->setParameter('offerId', $idOffre)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        if ($existingRating) {
+            // Mettre à jour le vote existant
+            $existingRating->setRating("like");
+        } else {
+            // Créer un nouveau vote (UN SEUL)
+            $rating = new Rate();
             $rating->setRating("like");
             $rating->setUser($candidat);
-            $img->getOffreemploi()->addRating($rating);
-           $rateRepository->add($rating,true);
+            $rating->setOffreemploi($offre);
             $entityManager->persist($rating);
-            $entityManager->flush();
-            // On stocke l'image dans la base de données (son nom)
-            // $rating->setRating("like");
-            //$offreemploi->addRating($rating);
         }
 
-        return $this->render('main/portfolio-details.html.twig',['offre'=>$offre,'lists'=>$lists,"rating"=>$rating]);
+        $entityManager->flush();
+
+        // Rediriger vers la page de détails
+        return $this->redirectToRoute('app_details', [
+            'idcan' => $idcan,
+            'idOffre' => $idOffre
+        ]);
     }
-    #[Route('{idcan}/portfolioDetails/{idOffre}/dislike', name: 'app_dislike_offer',  methods: ['GET', 'POST'])]
-    public function dislikeOffer(EntityManagerInterface $entityManager,$idOffre,ImagesRepository $imagesRepository,RateRepository $rateRepository,$idcan): Response
+
+    #[Route('{idcan}/portfolioDetails/{idOffre}/dislike', name: 'app_dislike_offer', methods: ['GET', 'POST'])]
+    public function dislikeOffer($idcan, EntityManagerInterface $entityManager, $idOffre, RateRepository $rateRepository): Response
     {
-        $list=$imagesRepository->findAll();
-        $lists=$rateRepository->topRatedOffer();
-        $candidat=$entityManager->getRepository(User::class)->find($idcan);
-        $offre=$imagesRepository->findByOffre($idOffre);
-        foreach($offre as $img){
-            $rating=new Rate();
+        $candidat = $entityManager->getRepository(User::class)->find($idcan);
+        $offre = $entityManager->getRepository(Offreemploi::class)->find($idOffre);
+
+        if (!$candidat || !$offre) {
+            throw $this->createNotFoundException('Candidat ou offre non trouvé');
+        }
+
+        // Vérifier si l'utilisateur a déjà voté pour cette offre
+        $existingRating = $rateRepository->createQueryBuilder('r')
+            ->join('r.user', 'u')
+            ->join('r.offreemploi', 'o')
+            ->where('u.iduser = :userId')
+            ->andWhere('o.idOffre = :offerId')
+            ->setParameter('userId', $idcan)
+            ->setParameter('offerId', $idOffre)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        if ($existingRating) {
+            // Mettre à jour le vote existant
+            $existingRating->setRating("dislike");
+        } else {
+            // Créer un nouveau vote (UN SEUL)
+            $rating = new Rate();
             $rating->setRating("dislike");
             $rating->setUser($candidat);
-            $img->getOffreemploi()->addRating($rating);
-            $rateRepository->add($rating,true);
+            $rating->setOffreemploi($offre);
             $entityManager->persist($rating);
-            $entityManager->flush();
-            // On stocke l'image dans la base de données (son nom)
-            // $rating->setRating("like");
-            //$offreemploi->addRating($rating);
         }
 
-        return $this->render('main/portfolio-details.html.twig',['offre'=>$offre,'lists'=>$lists,"rating"=>$rating]);
+        $entityManager->flush();
+
+        // Rediriger vers la page de détails
+        return $this->redirectToRoute('app_details', [
+            'idcan' => $idcan,
+            'idOffre' => $idOffre
+        ]);
     }
 }

@@ -26,7 +26,9 @@
                 <td>{{ evenement.adresse }}</td>
                 <td>
                     <a href="{{ path('app_evenement_show', {'idevent': evenement.idevent}) }}">show</a>
+                    {% if app.user.role is same as 'ROLE_ADMIN' %}
                     <a href="{{ path('app_evenement_edit', {'idevent': evenement.idevent}) }}">edit</a>
+                    {% endif %}
                 </td>
             </tr>
         {% else %}

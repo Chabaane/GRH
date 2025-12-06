@@ -1,0 +1,8 @@
+.git/
+docker/
+k8s/
+var/
+vendor/
+node_modules/
+*.log
+.DS_Store

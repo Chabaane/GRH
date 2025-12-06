@@ -55,12 +55,12 @@ class EvenementController extends AbstractController
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
             $mail->Port = 587;
 
-            $mail->Username = 'mohamediheb.benslama@esprit.tn'; // YOUR gmail email
-            $mail->Password = 'ahoubabn1999!'; // YOUR gmail password
+            $mail->Username = 'chabaanefawzi@gmail.com'; // YOUR gmail email
+            $mail->Password = 'osisaxwjnmnnelej'; // YOUR gmail password
 
             // Sender and recipient settings
-            $mail->setFrom('mohamediheb.benslama@esprit.tn', 'mali');
-            $mail->addAddress('mohamediheb.benslama@esprit.tn', 'Receiver Name');
+            $mail->setFrom('chabaanefawzi@gmail.com', 'mali');
+            $mail->addAddress('chabaanefawzi@gmail.com', 'Receiver Name');
 
             // Setting the email content
             $mail->IsHTML(true);
@@ -68,7 +68,7 @@ class EvenementController extends AbstractController
             $mail->Body = '
 <h1>Un nouveau évènement a été ajouté avec succes </h1>
 
-    <a href="file:///C:/Users/iheb/Desktop/mail.html" > evenement</a>
+    <a href="file:///C:\xampp\htdocs\projet_hr\Symfony\templates\evenement\email.html" > evenement</a>
   
 ';
 

@@ -25,7 +25,17 @@
             </tr>
             <tr>
                 <th>Picture</th>
-                <td>{{ offreemploi.picture }}</td>
+                <td>
+                    {% if offreemploi.picture %}
+                        <img src="{{ asset('uploads/' ~ offreemploi.picture) }}"
+                             alt="Image offre {{ offreemploi.nomoffre }}"
+                             style="max-width: 200px; height: auto; border-radius: 5px;">
+                        <br>
+                        <small class="text-muted">{{ offreemploi.picture }}</small>
+                    {% else %}
+                        <span class="text-muted">Aucune image</span>
+                    {% endif %}
+                </td>
             </tr>
         </tbody>
     </table>

@@ -21,8 +21,8 @@ class EvaluationController extends AbstractController
     {
         if($request->get('avis')=="In review"){
             $email = (new Swift_Message('Resultat Entretien'))
-                ->setFrom('chadi.troudi@esprit.tn')
-                ->setTo('racem.benamar@esprit.tn')
+                ->setFrom('chabaanefawzi@gmail.com')
+                ->setTo('aqwzsxedc78@gmail.com')
                 ->setBody("<p> Bonjour  ".$request->get('fname')." </p>La résultat de votre entretien: ".$request->get('avis')."<p>Vous serez notifiez lors du changement de l'état d'évaluation.</p><p>Cordialement,</p>",
                     "text/html");
             $mailer->send($email);
@@ -31,8 +31,8 @@ class EvaluationController extends AbstractController
 
         elseif($request->get('avis')=="Refused") {
             $email = (new Swift_Message('Resultat Entretien'))
-                ->setFrom('chadi.troudi@esprit.tn')
-                ->setTo('racem.benamar@esprit.tn')
+                ->setFrom('chabaanefawzi@gmail.com')
+                ->setTo('aqwzsxedc78@gmail.com')
                 ->setBody("<p> Bonjour  ".$request->get('fname')." </p>La résultat de votre entretien: ".$request->get('avis')."<p> Malheuresement votre évaluation n'étais pas à la hauteur. Bon courage dans votre future.</p><p>Cordialement,</p>",
                     "text/html");
             $mailer->send($email);
@@ -41,8 +41,8 @@ class EvaluationController extends AbstractController
 
         elseif($request->get('avis')=="Accepted") {
             $email = (new Swift_Message('Resultat Entretien'))
-                ->setFrom('chadi.troudi@esprit.tn')
-                ->setTo('racem.benamar@esprit.tn')
+                ->setFrom('chabaanefawzi@gmail.com')
+                ->setTo('aqwzsxedc78@gmail.com')
                 ->setBody("<p> Bonjour  ".$request->get('fname')." </p>La résultat de votre entretien: ".$request->get('avis')."<p> Vous serez notifiez par les prochaines procedures.</p><p>Cordialement,</p>",
                     "text/html");
             $mailer->send($email);

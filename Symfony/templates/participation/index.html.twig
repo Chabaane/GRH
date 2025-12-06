@@ -13,6 +13,7 @@
                 <th>Iduser</th>
                 <th>Pmail</th>
                 <th>actions</th>
+
             </tr>
         </thead>
         <tbody>
@@ -22,12 +23,14 @@
                 <td>{{ participation.idparticipation }}</td>
                 <td>{{ participation.iduser }}</td>
                 <td>{{ participation.pmail }}</td>
-                {% if app.user.role is same as 'ROLE_ADMIN' %}
+
                 <td>
                     <a href="{{ path('app_participation_show', {'idparticipation': participation.idparticipation}) }}">show</a>
+                    {% if app.user.role is same as 'ROLE_ADMIN' %}
                     <a href="{{ path('app_participation_edit', {'idparticipation': participation.idparticipation}) }}">edit</a>
+                    {% endif %}
                 </td>
-                {% endif %}
+
             </tr>
         {% else %}
             <tr>

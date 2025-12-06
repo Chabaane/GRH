@@ -30,46 +30,56 @@ class FormationController extends AbstractController
     #[Route('/new', name: 'app_formation_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager, QrcodeService $qrcodeService): Response
     {
-        $qrCode =null;
-
+        $qrCode = null;
         $formation = new Formation();
         $form = $this->createForm(FormationType::class, $formation);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            //qr-code
-            $qrcodeService->qrcode("c'est une formation de ". $formation->getNomFor()." de nombre de participants maximum".$formation->getNumbrMaxPer());
-            // On récupère les images transmises
-            $images = $form->get('image')->getData();
+            try {
+                // QR code
+                $qrCode = $qrcodeService->qrcode("c'est une formation de ". $formation->getNomFor()." de nombre de participants maximum".$formation->getNumbrMaxPer());
+            } catch (\Exception $e) {
+                $this->addFlash('warning', 'QR code non généré: ' . $e->getMessage());
+            }
 
-            // On boucle sur les images
-            foreach($images as $image){
-                // On génère un nouveau nom de fichier
-                $fichier = md5(uniqid()) . '.' . $image->guessExtension();
+            // Gestion des images
+            $images = $form->get('images')->getData();
 
-                // On copie le fichier dans le dossier uploads
-                $image->move(
-                    $this->getParameter('image_directory'),
-                    $fichier
-                );
+            if ($images) {
+                foreach($images as $image) {
+                    try {
+                        // Générer un nom unique
+                        $fichier = md5(uniqid()) . '.' . $image->guessExtension();
 
-                // On stocke l'image dans la base de données (son nom)
-                $img = new Image();
-                $img->setName($fichier);
-                $formation->addImage($img);
+                        // Déplacer le fichier
+                        $image->move(
+                            $this->getParameter('image_directory'),
+                            $fichier
+                        );
+
+                        // Créer et associer l'image
+                        $img = new Image();
+                        $img->setName($fichier);
+                        $formation->addImage($img);
+
+                    } catch (\Exception $e) {
+                        $this->addFlash('error', 'Erreur lors de l\'upload d\'une image: ' . $e->getMessage());
+                    }
+                }
             }
 
             $entityManager->persist($formation);
             $entityManager->flush();
 
-
+            $this->addFlash('success', 'Formation créée avec succès!');
             return $this->redirectToRoute('app_formation_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->renderForm('formation/new.html.twig', [
+        return $this->render('formation/new.html.twig', [
             'formation' => $formation,
             'form' => $form,
-            'qrCode'=>$qrCode
+            'qrCode' => $qrCode
         ]);
     }
 

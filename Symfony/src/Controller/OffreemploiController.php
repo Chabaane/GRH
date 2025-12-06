@@ -33,6 +33,12 @@ class OffreemploiController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $offreemploi = new Offreemploi();
+
+        // Si vous voulez initialiser avec un rating par défaut
+        $rate = new Rate();
+        $rate->setRating('like'); // ou une valeur par défaut
+        $offreemploi->addRating($rate);
+
         $form = $this->createForm(OffreemploiType::class, $offreemploi);
         $form->handleRequest($request);
 

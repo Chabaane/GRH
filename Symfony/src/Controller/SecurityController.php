@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Swift_Mailer;
 use Swift_Message;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Csrf\TokenGenerator\TokenGeneratorInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
@@ -94,7 +94,7 @@ class SecurityController extends AbstractController
 
             //BUNDLE MAILER
             $message = (new Swift_Message('Mot de password oublié'))
-                ->setFrom('chadi.troudi@esprit.tn')
+                ->setFrom('chabaanefawzi@gmail.com')
                 ->setTo($user->getEmail())
                 ->setBody($this->renderView(
                 // templates/emails/registration.html.twig
@@ -116,7 +116,7 @@ class SecurityController extends AbstractController
     /**
      * @Route("/resetpassword/{token}", name="app_reset_password")
      */
-    public function resetpassword(Request $request,string $token, UserPasswordEncoderInterface  $passwordEncoder)
+    public function resetpassword(Request $request,string $token, UserPasswordHasherInterface $passwordHasher)
     {
         $user = $this->getDoctrine()->getRepository(User::class)->findOneBy(['reset_token'=>$token]);
 
@@ -129,8 +129,12 @@ class SecurityController extends AbstractController
         if($request->isMethod('POST')) {
             $user->setResetToken(null);
 
-            //$user->setMdp($passwordEncoder->encodePassword($user,$request->request->get('password')));
-            $user->setMdp($request->request->get('password'));
+            // Hacher le nouveau mot de passe
+            $hashedPassword = $passwordHasher->hashPassword(
+                $user,
+                $request->request->get('password')
+            );
+            $user->setMdp($hashedPassword);
             $entityManger = $this->getDoctrine()->getManager();
             $entityManger->persist($user);
             $entityManger->flush();

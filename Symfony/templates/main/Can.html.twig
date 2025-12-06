@@ -31,7 +31,7 @@
 
             <div class="row justify-content-center" data-aos="fade-up" data-aos-delay="150">
                 <div class="col-xl-6 col-lg-8">
-                    <h1>Welcome to WorkVision Website<span>.</span></h1>
+                    <h1>Welcome to Fawzi Website<span>.</span></h1>
                 </div>
             </div>
 
@@ -99,63 +99,55 @@
 
 
         <!-- ======= Portfolio Section ======= -->
+        <!-- ======= Portfolio Section ======= -->
         <section id="portfolio" class="portfolio">
             <div class="container" data-aos="fade-up">
-
                 <div class="section-title">
-
-                    <p>Découvrir les offres d'emploi disponiible</p>
+                    <h2>Découvrir les offres d'emploi disponibles</h2>
+                    <p>Explorez nos opportunités de carrière</p>
                 </div>
 
-                <div class="row" data-aos="fade-up" data-aos-delay="100">
-                    <div class="col-lg-12 d-flex justify-content-center">
-                        <ul id="portfolio-flters">
+                {% if list is defined and list is not empty %}
 
-                            <li data-filter="*" class="filter-active">All</li>
-                            {% for e in list %}
-                                {% set a="uploads/"~e.name %}
-                                {% set b=e.offreemploi.nomOffre %}
-                                {% set c=e.offreemploi.description %}
-                                {% set f=e.offreemploi.skills %}
-                                {% set x=".filter-"~e.offreemploi.skills %}
-                                {% set d="portfolioDetails/"~e.offreemploi.idOffre %}
-                                {% set y="col-lg-4 col-md-6 portfolio-item filter-"~e.offreemploi.skills %}
-                            <li data-filter={{ x }}>{{ f }}</li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                </div>
 
-                {% for e in list %}
-                {% set a="uploads/"~e.name %}
-                {% set b=e.offreemploi.nomOffre %}
-                {% set c=e.offreemploi.description %}
-                {% set f=e.offreemploi.skills %}
-                {% set d="portfolioDetails/"~e.offreemploi.idOffre %}
-                {% set y="col-lg-4 col-md-6 portfolio-item filter-"~e.offreemploi.skills %}
-                <div class="row portfolio-container" data-aos="fade-up" data-aos-delay="200">
+                    <div class="row portfolio-container" data-aos="fade-up" data-aos-delay="200">
+                        {% for offre in list %}
+                            {% set titre = offre.nomOffre %}
+                            {% set description = offre.description %}
+                            {% set skills = offre.skills %}
+                            {% set id = offre.idOffre %}
 
-                    <div class="col-lg-4 col-md-6 portfolio-item filter-{{ f }}">
-                        <div class="portfolio-wrap">
-                            <img src={{ asset(a)}} class="img-fluid" alt="">
-                            <div class="portfolio-info">
-                                <h4>{{ b }}</h4>
-                                <p>{{ c }}</p>
-                                <div class="portfolio-links">
-                                    <a href="{{ asset(a) }}" data-gallery="portfolioGallery" class="portfolio-lightbox" title="{{ b }}"><i class="bx bx-plus"></i></a>
-                                    <a href="{{ d   }}" title="More Details"><i class="bx bx-link"></i></a>
+                            {# Nettoyer les skills pour la classe Isotope #}
+                            {% set filter_class = skills|replace({' ': '-', '/': '-', '&': 'and', '#': '', '.': '', '+': 'plus', ';': '', ',': ''})|lower %}
+
+                            <div class="col-lg-4 col-md-6 portfolio-item filter-{{ filter_class }}">
+                                <div class="portfolio-wrap" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 250px; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+                                    <div class="portfolio-info" style="position: relative; opacity: 1; text-align: center; padding: 30px; width: 100%;">
+                                        <h4 style="color: white; font-weight: 700; margin-bottom: 15px; font-size: 1.2rem;">{{ titre }}</h4>
+                                        <p style="color: rgba(255,255,255,0.9); margin-bottom: 20px; font-size: 0.9rem;">{{ skills }}</p>
+                                        <div class="portfolio-links">
+                                            <a href="{{ path('app_details', {'idcan': app.user.iduser, 'idOffre': id}) }}"
+                                               title="Plus de détails"
+                                               style="background: rgba(255,255,255,0.2); border: 2px solid white; color: white; padding: 8px 20px; border-radius: 25px; text-decoration: none; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 5px;">
+                                                <i class="bx bx-link"></i> Voir détails
+                                            </a>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <div class="alert alert-info">
+                            <i class="bx bx-info-circle bx-lg mb-3"></i>
+                            <h4>Aucune offre disponible</h4>
+                            <p class="mb-0">Revenez plus tard pour découvrir de nouvelles opportunités.</p>
                         </div>
                     </div>
-                    {% endfor %}
-
-
-                </div>
-
+                {% endif %}
             </div>
-        </section><!-- End Portfolio Section -->
-
+        </section>
 
 
 

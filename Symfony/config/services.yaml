@@ -6,6 +6,7 @@
 parameters:
     images_directory: '%kernel.project_dir%/public/uploads'
     image_directory: '%kernel.project_dir%/public/upload'
+    cv_directory: '%kernel.project_dir%/public/uploads/cv'
 services:
     # default configuration for services in *this* file
     _defaults:

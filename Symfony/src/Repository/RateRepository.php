@@ -82,7 +82,18 @@ class RateRepository extends ServiceEntityRepository
         ;
         return $querry;
     }
-
+    public function findOneByUserAndOffer($userId, $offerId): ?Rate
+    {
+        return $this->createQueryBuilder('r')
+            ->join('r.user', 'u')
+            ->join('r.offreemploi', 'o')
+            ->where('u.iduser = :userId')
+            ->andWhere('o.idOffre = :offerId')
+            ->setParameter('userId', $userId)
+            ->setParameter('offerId', $offerId)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
 //    public function findOneBySomeField($value): ?Rate
 //    {
 //        return $this->createQueryBuilder('r')

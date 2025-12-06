@@ -4,8 +4,10 @@ namespace App\Controller;
 
 use App\Entity\Participation;
 use App\Form\ParticipationType;
+use App\Repository\EvenementRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
+use Knp\Component\Pager\PaginatorInterface;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -47,12 +49,12 @@ class ParticipationController extends AbstractController
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
             $mail->Port = 587;
 
-            $mail->Username = 'mohamediheb.benslama@esprit.tn'; // YOUR gmail email
-            $mail->Password = 'ahoubabn1999!'; // YOUR gmail password
+            $mail->Username = 'chabaanefawzi@gmail.com'; // YOUR gmail email
+            $mail->Password = 'osisaxwjnmnnelej'; // YOUR gmail password
 
             // Sender and recipient settings
-            $mail->setFrom('mohamediheb.benslama@esprit.tn', 'mali');
-            $mail->addAddress('mohamediheb.benslama@esprit.tn', 'Receiver Name');
+            $mail->setFrom('chabaanefawzi@gmail.com', 'mali');
+            $mail->addAddress('chabaanefawzi@gmail.com', 'Receiver Name');
 
             // Setting the email content
             $mail->IsHTML(true);

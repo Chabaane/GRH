@@ -23,7 +23,16 @@
                 <td>{{ offreemploi.nomoffre }}</td>
                 <td>{{ offreemploi.description }}</td>
                 <td>{{ offreemploi.skills }}</td>
-                <td>{{ offreemploi.picture }}</td>
+                <td>
+                    {% if offreemploi.picture %}
+                        <img src="{{ asset('uploads/' ~ offreemploi.picture) }}"
+                             alt="Image offre {{ offreemploi.nomoffre }}"
+                             style="max-width: 200px; height: auto; border-radius: 5px;">
+
+                    {% else %}
+                        <span class="text-muted">Aucune image</span>
+                    {% endif %}
+                </td>
                 <td>
                     <a href="{{ path('app_offreemploi_show', {'idOffre': offreemploi.idOffre}) }}">show</a>
                     <a href="{{ path('app_offreemploi_edit', {'idOffre': offreemploi.idOffre}) }}">edit</a>

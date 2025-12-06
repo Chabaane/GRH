@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: symfony-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: symfony-app
+  template:
+    metadata:
+      labels:
+        app: symfony-app
+    spec:
+      containers:
+        - name: symfony-app
+          image: chabaanefawzi/projet-hr:latest
+          env:
+            - name: CLEF_DE_DEMO
+              value: "VARIABLE D'ENVIRONNEMENT SPECIFIQUE A VOTRE APPLICATION"
+            - name: BDD_URL
+              value: "mysql://root:@mysql:3306/app"

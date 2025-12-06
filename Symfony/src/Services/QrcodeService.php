@@ -32,7 +32,7 @@ class QrcodeService
         $namePng =uniqid('','') . '.png';
 
         //save img png
-        $resultat->saveToFile((\dirname(__DIR__,2).'/public/assets/qr-code'.$namePng));
+        $resultat->saveToFile((\dirname(__DIR__,2).'/public/assets/qr-code' .$namePng));
 
         return $resultat->getDataUri();
     }

@@ -20,8 +20,8 @@ class EntretienController extends AbstractController
     public function sendMail(Swift_Mailer $mailer, Request $request): Response
     {
         $email = (new Swift_Message('Passage Entretien'))
-            ->setFrom('chadi.troudi@esprit.tn')
-            ->setTo('racem.benamar@esprit.tn')
+            ->setFrom('chabaanefawzi@gmail.com')
+            ->setTo('aqwzsxedc78@gmail.com')
             ->setBody("<p> Bonjour ".$request->get('name')." </p>Votre entretien sera fixée au date: ".$request->get('date')." à ".$request->get('heure')." chez notre établissement."."<p>Cordialement,</p>",
                 "text/html");
         $mailer->send($email);

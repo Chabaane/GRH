@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\RateRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * @ORM\Entity(repositoryClass=RateRepository::class)
@@ -18,7 +19,8 @@ class Rate
     protected  int $id;
 
     /**
-     * @ORM\Column(type="string", length=255)
+     * @ORM\Column(type="string", length=255, nullable=true) // Ajoutez nullable=true
+     * @Assert\Choice({"like", "dislike"}) // Optionnel : si vous voulez limiter les valeurs
      */
     private $rating;
 
@@ -34,11 +36,6 @@ class Rate
      */
     protected $user;
 
-
-
-
-
-
     public function getId(): ?int
     {
         return $this->id;
@@ -49,7 +46,7 @@ class Rate
         return $this->rating;
     }
 
-    public function setRating(string $rating): self
+    public function setRating(?string $rating): self // Ajoutez ?string pour accepter null
     {
         $this->rating = $rating;
 
@@ -79,6 +76,4 @@ class Rate
 
         return $this;
     }
-
-
 }

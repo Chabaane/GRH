@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
 /**
  * User
@@ -14,7 +15,9 @@ use Symfony\Component\Validator\Constraints as Assert;
  * @ORM\Table(name="user")
  * @ORM\Entity
  */
-class User implements \Symfony\Component\Security\Core\User\UserInterface
+
+
+class User implements \Symfony\Component\Security\Core\User\UserInterface, PasswordAuthenticatedUserInterface
 {
     /**
      * @var int

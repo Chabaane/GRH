@@ -67,13 +67,13 @@ class Formation
     private $numbrMaxPer;
 
     /**
-     * @ORM\OneToMany(targetEntity=Image::class, mappedBy="formation",cascade={"persist"})
+     * @ORM\OneToMany(targetEntity=Image::class, mappedBy="formation", cascade={"persist"})
      */
-    private $image;
+    private $images; // Changé de $image à $images (pluriel)
 
     public function __construct()
     {
-        $this->image = new ArrayCollection();
+        $this->images = new ArrayCollection();
     }
 
     public function getIdFor(): ?int
@@ -132,15 +132,15 @@ class Formation
     /**
      * @return Collection<int, Image>
      */
-    public function getImage(): Collection
+    public function getImages(): Collection
     {
-        return $this->image;
+        return $this->images;
     }
 
     public function addImage(Image $image): self
     {
-        if (!$this->image->contains($image)) {
-            $this->image[] = $image;
+        if (!$this->images->contains($image)) {
+            $this->images[] = $image;
             $image->setFormation($this);
         }
 
@@ -149,7 +149,7 @@ class Formation
 
     public function removeImage(Image $image): self
     {
-        if ($this->image->removeElement($image)) {
+        if ($this->images->removeElement($image)) {
             // set the owning side to null (unless already changed)
             if ($image->getFormation() === $this) {
                 $image->setFormation(null);
@@ -158,6 +158,4 @@ class Formation
 
         return $this;
     }
-
-
 }

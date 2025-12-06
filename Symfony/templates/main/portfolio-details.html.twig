@@ -1,78 +1,183 @@
 {% extends 'base.html.twig' %}
 
-
-
-
-
-
-  {% block body %}
-  <main id="main">
-    {% for e in offre %}
-    {% set a="uploads/"~e.name%}
-    {% set b=e.offreemploi.nomOffre %}
-    {% set c=e.offreemploi.description %}
-    {% set d="portfolioDetails/"~e.offreemploi.idOffre %}
-    <!-- ======= Breadcrumbs ======= -->
-    <section id="breadcrumbs" class="breadcrumbs">
-      <div class="container">
-
-        <div class="d-flex justify-content-between align-items-center">
-          <h2>{{ b }}</h2>
-        </div>
-
-      </div>
-    </section><!-- End Breadcrumbs -->
-
-    <!-- ======= Portfolio Details Section ======= -->
-    <section id="portfolio-details" class="portfolio-details">
-      <div class="container">
-
-        <div class="row gy-4">
-
-          <div class="col-lg-8">
-            <div class="portfolio-details-slider swiper">
-              <div class="swiper-wrapper align-items-center">
-                <div class="swiper-slide">
-                  <img src="{{ asset(a) }}" alt="">
+{% block body %}
+    <main id="main">
+        {% if offre %}
+            <!-- ======= Breadcrumbs ======= -->
+            <section id="breadcrumbs" class="breadcrumbs">
+                <div class="container">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2>{{ offre.nomoffre }}</h2>
+                        <ol>
+                            <li><a href="{{ path('app_main_can', {'idcan': app.user.iduser}) }}">Offres</a></li>
+                            <li>{{ offre.nomoffre }}</li>
+                        </ol>
+                    </div>
                 </div>
+            </section><!-- End Breadcrumbs -->
 
-              </div>
-              <div class="swiper-pagination"></div>
-            </div>
-          </div>
+                      <!-- ======= Portfolio Details Section ======= -->
+            <section id="portfolio-details" class="portfolio-details">
+                <div class="container">
+                    <div class="row gy-4">
+                        <div class="col-lg-8">
+                            <div class="portfolio-info">
+                                <h3>Détails de l'offre</h3>
+                                <ul>
+                                    <li><strong>Nom:</strong> {{ offre.nomoffre }}</li>
+                                    <li><strong>Description:</strong> {{ offre.description }}</li>
+                                    <li><strong>Compétences requises:</strong> {{ offre.skills }}</li>
+                                    {% if offre.picture %}
+                                        <li><strong>Image de profil:</strong> {{ offre.picture }}</li>
+                                    {% endif %}
+                                    <li><strong>ID Offre:</strong> {{ offre.idOffre }}</li>
+                                </ul>
+                            </div>
+                        </div>
 
-          <div class="col-lg-4">
-            <div class="portfolio-info">
-              <h3>Offer Description</h3>
-              <ul>
-                <li>{{ c }}</li>
-              </ul>
-              <a href={{ path("app_candidat_new")}} class="filter-active"><h2>Demand This Offer</h2></a>
-              {% for e in offre %}
-                {% if rating.rating is  null %}
-                {% set d="http://127.0.0.1:8000/"~app.user.iduser~"/portfolioDetails/"~e.offreemploi.idOffre~"/like" %}
-                {% set f="http://127.0.0.1:8000/"~app.user.iduser~"/portfolioDetails/"~e.offreemploi.idOffre~"/dislike" %}
-                <a href={{ absolute_url(d) }}><button type="button" class="btn btn-success">like</button></a>
-                <a href={{ absolute_url(f) }}> <button type="button" class="btn btn-danger">dislike</button></a>
+                        <div class="col-lg-4">
+                            <div class="portfolio-info">
+                                <h3>Actions</h3>
 
-                  {% endif %}
-                {% if rating.rating is not null %}
-                <h2>You have rated this offer </h2>
-                  {% endif %}
-              {% endfor %}
+                                <a href="{{ path('app_candidat_new') }}" class="btn btn-primary btn-block mb-3">
+                                    <i class="bi bi-send"></i> Postuler à cette offre
+                                </a>
 
-              
+                                {% if app.user %}
+                                    <div class="rating-section mb-4">
+                                        <h4>Évaluer cette offre</h4>
 
-            </div>
+                                        {% if rating is null %}
+                                            <div class="btn-group" role="group">
+                                                <a href="{{ path('app_like_offer', {
+                                                    'idcan': app.user.iduser,
+                                                    'idOffre': offre.idOffre
+                                                }) }}" class="btn btn-outline-success">
+                                                    <i class="bi bi-hand-thumbs-up"></i> Like
+                                                </a>
 
-          </div>
-        </div>
+                                                <a href="{{ path('app_dislike_offer', {
+                                                    'idcan': app.user.iduser,
+                                                    'idOffre': offre.idOffre
+                                                }) }}" class="btn btn-outline-danger">
+                                                    <i class="bi bi-hand-thumbs-down"></i> Dislike
+                                                </a>
+                                            </div>
+                                        {% else %}
+                                            <div class="alert alert-info">
+                                                <p><strong>Votre évaluation:</strong>
+                                                    {% if rating.rating == 'like' %}
+                                                        <span class="text-success"><i class="bi bi-hand-thumbs-up-fill"></i> Like</span>
+                                                    {% else %}
+                                                        <span class="text-danger"><i class="bi bi-hand-thumbs-down-fill"></i> Dislike</span>
+                                                    {% endif %}
+                                                </p>
 
-      </div>
-    </section><!-- End Portfolio Details Section -->
-    {% endfor %}
-  </main><!-- End #main -->
+                                                <div class="mt-2">
+                                                    <small>
+                                                        <a href="{{ path('app_like_offer', {
+                                                            'idcan': app.user.iduser,
+                                                            'idOffre': offre.idOffre
+                                                        }) }}" class="me-2">
+                                                            <i class="bi bi-arrow-repeat"></i> Changer en Like
+                                                        </a>
+                                                        <a href="{{ path('app_dislike_offer', {
+                                                            'idcan': app.user.iduser,
+                                                            'idOffre': offre.idOffre
+                                                        }) }}">
+                                                            <i class="bi bi-arrow-repeat"></i> Changer en Dislike
+                                                        </a>
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-info-circle"></i> Connectez-vous pour évaluer cette offre
+                                    </div>
+                                {% endif %}
 
+                                <!-- Statistiques des votes -->
+                                <div class="mt-4">
+                                    <h4>Statistiques des évaluations</h4>
+                                    {% if offre.rating is not empty %}
+                                        {% set likes = 0 %}
+                                        {% set dislikes = 0 %}
 
+                                        {% for r in offre.rating %}
+                                            {% if r.rating == 'like' %}
+                                                {% set likes = likes + 1 %}
+                                            {% elseif r.rating == 'dislike' %}
+                                                {% set dislikes = dislikes + 1 %}
+                                            {% endif %}
+                                        {% endfor %}
+
+                                        <div class="progress mb-2" style="height: 30px;">
+                                            {% if (likes + dislikes) > 0 %}
+                                                {% set likePercent = (likes / (likes + dislikes)) * 100 %}
+                                                {% set dislikePercent = 100 - likePercent %}
+                                                <div class="progress-bar bg-success" style="width: {{ likePercent }}%">
+                                                    👍 {{ likes }} ({{ likePercent|round(1) }}%)
+                                                </div>
+                                                <div class="progress-bar bg-danger" style="width: {{ dislikePercent }}%">
+                                                    👎 {{ dislikes }} ({{ dislikePercent|round(1) }}%)
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <p class="text-center">
+                                            <span class="badge bg-success">👍 {{ likes }} Likes</span>
+                                            <span class="badge bg-danger ms-2">👎 {{ dislikes }} Dislikes</span>
+                                            <span class="badge bg-info ms-2">Total: {{ likes + dislikes }}</span>
+                                        </p>
+                                    {% else %}
+                                        <p class="text-muted">Aucune évaluation pour le moment</p>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Informations supplémentaires -->
+                                <div class="mt-4">
+                                    <h4>Informations</h4>
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-calendar"></i> Date de publication: Aujourd'hui</li>
+                                        <li><i class="bi bi-eye"></i> Vues: 0</li>
+                                        <li><i class="bi bi-chat"></i> Commentaires: 0</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section images si disponibles plus tard -->
+                    {% if offre.images is not empty %}
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h4>Images associées</h4>
+                                <div class="row">
+                                    {% for image in offre.images %}
+                                        <div class="col-md-3 col-6 mb-3">
+                                            <img src="{{ asset('uploads/' ~ image.name) }}"
+                                                 alt="Image {{ loop.index }}"
+                                                 class="img-fluid rounded">
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </section><!-- End Portfolio Details Section -->
+        {% else %}
+            <section id="breadcrumbs" class="breadcrumbs">
+                <div class="container">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2>Offre non trouvée</h2>
+                        <a href="{{ path('app_main_can', {'idcan': app.user.iduser}) }}" class="btn btn-primary">
+                            <i class="bi bi-arrow-left"></i> Retour aux offres
+                        </a>
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+    </main>
 {% endblock %}
-
